@@ -28,6 +28,7 @@
 /*
  * LibTidy => https://www.html-tidy.org/
  */
+#include <limits.h>
 #include <stdio.h>
 
 #include <tidy/tidy.h>
@@ -36,12 +37,13 @@
 #include <curl/curl.h>
 
 /* curl write callback, to fill tidy's input buffer... */
-static uint write_cb(char *in, uint size, uint nmemb, TidyBuffer *out)
+static size_t write_cb(char *in, size_t size, size_t nmemb, void *userdata)
 {
-  uint r;
-  r = size * nmemb;
-  tidyBufAppend(out, in, r);
-  return r;
+  size_t len = size * nmemb;
+  if(len > UINT_MAX)
+    return CURL_WRITEFUNC_ERROR;
+  tidyBufAppend(userdata, in, (uint)len);
+  return len;
 }
 
 /* Traverse the document tree */
