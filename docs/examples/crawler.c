@@ -223,7 +223,7 @@ int main(void)
     /* sets html start page */
     curl_multi_add_handle(multi, make_handle(start_page));
 
-    pending = 0;
+    pending = 1;
     complete = 0;
     still_running = 1;
     while(still_running && !pending_interrupt) {
